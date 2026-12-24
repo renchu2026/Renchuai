@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Renchu AI - आपका प्यारा हिंदी असिस्टेंट</title>
+  <!-- सुंदर हिंदी और इंग्लिश फ़ॉन्ट के लिए -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+      --bg-color: #f3f4f6;
+      --chat-bg: #ffffff;
+      --bot-msg-bg: #f1f5f9;
+      --user-msg-bg: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e0e7ff 0%, #fae8ff 100%);
+      height: 100vh;
+      height: 100dvh; /* मोबाइल ब्राउज़र पर सही फिट होने के लिए */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-dark);
+    }
+
+    /* मुख्य चैट कंटेनर */
+    .chat-wrapper {
+      width: 100%;
+      max-width: 480px;
+      height: 92vh;
+      height: 92dvh;
+      background: var(--chat-bg);
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(99, 102, 241, 0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    /* मोबाइल स्क्रीन पर पूरी स्क्रीन कवर करने के लिए */
+    @media (max-width: 600px) {
+      .chat-wrapper {
+        max-width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* हेडर */
+    .chat-header {
+      background: var(--primary-gradient);
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bot-avatar {
+      width: 44px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(5px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .bot-info h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .bot-status {
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.95;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #4ade80;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 6px #4ade80;
+    }
+
+    .new-chat-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-weight: 500;
+    }
+
+    .new-chat-btn:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* चैट बॉक्स */
+    .chat-messages {
+      flex: 1;
+      padding: 20px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+      background-color: #fafafa;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-messages::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 10px;
+    }
+
+    /* मैसेज बबल्स */
+    .message {
+      max-width: 82%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      word-wrap: break-word;
+      animation: fadeInUp 0.3s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .bot-message {
+      align-self: flex-start;
+      background: var(--bot-msg-bg);
+      color: var(--text-dark);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    .user-message {
+      align-self: flex-end;
+      background: var(--user-msg-bg);
+      color: white;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+    }
+
+    .msg-time {
+      display: block;
+      font-size: 0.68rem;
+      margin-top: 5px;
+      opacity: 0.7;
+      text-align: right;
+    }
+
+    /* टाइपिंग एनीमेशन */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 14px 18px;
+      width: fit-content;
+    }
+
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      background: #94a3b8;
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    /* झटपट सुझाव बटन (Quick Suggestions) */
+    .suggestions {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px;
+      overflow-x: auto;
+      background: #ffffff;
+      border-top: 1px solid var(--border-color);
+      scrollbar-width: none;
+    }
+
+    .suggestions::-webkit-scrollbar {
+      display: none;
+    }
+
+    .suggestion-chip {
+      white-space: nowrap;
+      background: #f5f3ff;
+      color: #6d28d9;
+      border: 1px solid #ddd6fe;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .suggestion-chip:hover {
+      background: #ede9fe;
+      transform: translateY(-1px);
+    }
+
+    /* इनपुट एरिया */
+    .chat-input-area {
+      padding: 12px 16px;
+      background: white;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 12px 18px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 25px;
+      outline: none;
+      font-size: 0.95rem;
+      background: #f8fafc;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: #8b5cf6;
+      background: #ffffff;
+    }
+
+    .send-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary-gradient);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:active {
+      transform: scale(0.92);
+    }
+
+    .send-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      margin-left: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chat-wrapper">
+    <!-- हेडर -->
+    <header class="chat-header">
+      <div class="header-left">
+        <div class="bot-avatar">✨</div>
+        <div class="bot-info">
+          <h1>Renchu AI</h1>
+          <div class="bot-status">
+            <span class="status-dot"></span>
+            ऑनलाइन • आपका हिंदी दोस्त
+          </div>
+        </div>
+      </div>
+      <button class="new-chat-btn" onclick="resetChat()">नई चैट ↺</button>
+    </header>
+
+    <!-- मैसेज दिखाने की जगह -->
+    <main class="chat-messages" id="chatMessages">
+      <div class="message bot-message">
+        नमस्ते! 😊 मैं <b>रेंचु एआई (Renchu AI)</b> हूँ।<br><br>
+        मैं आपकी मदद करने के लिए हमेशा तैयार हूँ। आप मुझसे कोई भी सवाल आसान हिंदी में पूछ सकते हैं। बताइए, आज मैं आपकी क्या मदद करूँ? 🌸
+        <span class="msg-time">अभी</span>
+      </div>
+    </main>
+
+    <!-- झटपट सवाल बटन -->
+    <div class="suggestions">
+      <button class="suggestion-chip" onclick="sendQuickMessage('तुम कौन हो?')">तुम कौन हो? 🤖</button>
+      <button class="suggestion-chip" onclick="sendQuickMessage('कोई प्यारा सा सुविचार बताओ')">सुविचार बताओ 🌟</button>
+      <button class="suggestion-chip" onclick="sendQuickMessage('मुझे एक मजेदार चुटकुला सुनाओ')">चुटकुला सुनाओ 😄</button>
+      <button class="suggestion-chip" onclick="sendQuickMessage('खुश रहने के टिप्स दो')">खुश कैसे रहें? 💖</button>
+    </div>
+
+    <!-- मैसेज लिखने की जगह -->
+    <form class="chat-input-area" onsubmit="handleFormSubmit(event)">
+      <input
+        type="text"
+        id="userInput"
+        class="chat-input"
+        placeholder="यहाँ अपना सवाल लिखें..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="send-btn" title="भेजें">
+        <svg viewBox="0 0 24 24">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    const chatMessages = document.getElementById("chatMessages");
+    const userInput = document.getElementById("userInput");
+
+    // समय निकालने का फंक्शन
+    function getCurrentTime() {
+      const now = new Date();
+      return now.toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    // चैट में नया मैसेज जोड़ने का फंक्शन
+    function addMessage(text, isUser = false) {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `message ${isUser ? "user-message" : "bot-message"}`;
+
+      const textNode = document.createElement("div");
+      if (isUser) {
+        textNode.textContent = text;
+      } else {
+        textNode.innerHTML = text;
+      }
+
+      const timeSpan = document.createElement("span");
+      timeSpan.className = "msg-time";
+      timeSpan.textContent = getCurrentTime();
+
+      msgDiv.appendChild(textNode);
+      msgDiv.appendChild(timeSpan);
+      chatMessages.appendChild(msgDiv);
+
+      // नीचे स्क्रॉल करें
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // टाइपिंग इंडिकेटर दिखाना
+    function showTyping() {
+      const typingDiv = document.createElement("div");
+      typingDiv.id = "typingIndicator";
+      typingDiv.className = "message bot-message typing-indicator";
+      typingDiv.innerHTML = `
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      `;
+      chatMessages.appendChild(typingDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // टाइपिंग इंडिकेटर हटाना
+    function hideTyping() {
+      const typingDiv = document.getElementById("typingIndicator");
+      if (typingDiv) typingDiv.remove();
+    }
+
+    // रेंचु एआई के स्मार्ट डेमो जवाब
+    function getRenchuReply(input) {
+      const msg = input.toLowerCase();
+
+      if (msg.includes("नमस्ते") || msg.includes("hello") || msg.includes("hi") || msg.includes("namaste")) {
+        return "नमस्ते प्यारे दोस्त! 😊 आशा है आपका दिन बहुत अच्छा जा रहा होगा। बताइए, मैं आपकी क्या मदद कर सकता हूँ?";
+      }
+      if (msg.includes("कौन हो") || msg.includes("नाम") || msg.includes("who are you")) {
+        return "मेरा नाम <b>Renchu AI</b> है! ✨ मैं आपका मददगार हिंदी असिस्टेंट हूँ, जिसे प्यार से और आसान हिंदी में आपकी मदद करने के लिए बनाया गया है।";
+      }
+      if (msg.includes("सुविचार") || msg.includes("quote") || msg.includes("मोटिवेशन")) {
+        return "आज का प्यारा सुविचार 🌟:<br><br><i>\"मुस्कान और अच्छी सोच से हर मुश्किल आसान हो जाती है। खुद पर भरोसा रखें, आप हर काम कर सकते हैं!\"</i> 💪✨";
+      }
+      if (msg.includes("चुटकुला") || msg.includes("joke") || msg.includes("हंसाओ")) {
+        return "ये लीजिए एक मजेदार चुटकुला 😄:<br><br><b>टीचर:</b> बताओ, बिजली कहाँ से आती है?<br><b>पप्पू:</b> मैडम, मामा के घर से!<br><b>टीचर:</b> वो कैसे?<br><b>पप्पू:</b> जब भी लाइट जाती है, पापा कहते हैं— 'लो, सालों ने फिर से काट दी!' 😂";
+      }
+      if (msg.includes("खुश") || msg.includes("tips") || msg.includes("टिप")) {
+        return "हमेशा खुश रहने के 3 आसान तरीके 💖:<br>1. छोटी-छोटी खुशियों का आनंद लें।<br>2. अपनों से प्यार से बात करें।<br>3. हर दिन थोड़ा समय खुद के लिए और मुस्कुराने के लिए निकालें! 😊";
+      }
+      if (msg.includes("धन्यवाद") || msg.includes("thank") || msg.includes("shukriya")) {
+        return "आपका बहुत-बहुत स्वागत है! 🌸 आपकी मदद करके मुझे बहुत अच्छा लगा। जब भी जरूरत हो, बेझिझक पूछिएगा!";
+      }
+
+      return `आपने पूछा: <b>"${input}"</b> 😊<br><br>यह बहुत अच्छा सवाल है! अभी मैं वेबसाइट के डेमो मोड में हूँ। अगर आप चाहें, तो इसमें असली AI (जैसे Gemini API) जोड़कर दुनिया के हर सवाल का जवाब पा सकते हैं। ✨`;
+    }
+
+    // फॉर्म सबमिट होने पर
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      processUserMessage(text);
+      userInput.value = "";
+    }
+
+    // झटपट बटन पर क्लिक करने पर
+    function sendQuickMessage(text) {
+      processUserMessage(text);
+    }
+
+    function processUserMessage(text) {
+      addMessage(text, true);
+      showTyping();
+
+      // थोड़ा रुककर जवाब देना ताकि असली चैट जैसा लगे
+      setTimeout(() => {
+        hideTyping();
+        const reply = getRenchuReply(text);
+        addMessage(reply, false);
+      }, 900);
+    }
+
+    // नई चैट शुरू करना
+    function resetChat() {
+      chatMessages.innerHTML = `
+        <div class="message bot-message">
+          नमस्ते! 😊 मैं <b>रेंचु एआई (Renchu AI)</b> हूँ।<br><br>
+          हमने नई चैट शुरू कर दी है। बताइए, अब मैं आपकी क्या मदद करूँ? 🌸
+          <span class="msg-time">${getCurrentTime()}</span>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
